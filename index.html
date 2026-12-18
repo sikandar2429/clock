@@ -4,24 +4,25 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Flip Clock</title>
-  <!-- Load Inter & geometric sans-serif fallback fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;800;900&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
-      --bg-pure: #000000;
-      --card-bg: #141414;
-      --card-border: #222222;
-      --digit-top: #d4d4d4;
-      --digit-bottom: #ffffff;
-      --period-color: #7a7a7a;
-      --split-line: #050505;
+      /* Matched to your Notion page & monochrome wave banner */
+      --bg-pure: #191919;        /* Notion dark mode canvas */
+      --card-bg: #1e201f;        /* Deepest banner wave tone */
+      --card-bg-bottom: #262827; /* Subtle bottom wave lift */
+      --card-border: #3d3e3e;    /* Banner mid-dark ridge */
+      --digit-top: #b8b8b8;      /* Banner light-grey wave */
+      --digit-bottom: #e5e5e5;   /* Crisp off-white banner highlight */
+      --period-color: #8a8a8a;   /* Banner medium grey */
+      --split-line: #0f1110;     /* Banner shadow fold */
       --card-size: min(43vw, 420px);
       --card-radius: clamp(18px, 3vw, 34px);
       --digit-size: calc(var(--card-size) * 0.62);
-      --flip-duration: 0.62s;
+      --flip-duration: 0.6s;
     }
 
     * {
@@ -41,7 +42,6 @@
       user-select: none;
     }
 
-    /* Responsive sizing adjustments for landscape/portrait */
     @media (max-height: 520px) and (orientation: landscape) {
       :root {
         --card-size: min(38vw, 72vh);
@@ -71,14 +71,14 @@
       background-color: var(--card-bg);
       border: 1px solid var(--card-border);
       border-radius: var(--card-radius);
-      perspective: calc(var(--card-size) * 3.2);
+      perspective: calc(var(--card-size) * 3.5);
       box-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.85),
-        inset 0 1px 0 rgba(255, 255, 255, 0.04);
+        0 20px 50px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06);
       flex-shrink: 0;
     }
 
-    /* Period badge (AM / PM) on top-left of Hours card */
+    /* Period badge (AM / PM) */
     .period-label {
       position: absolute;
       top: clamp(12px, 5.5%, 28px);
@@ -92,7 +92,7 @@
       pointer-events: none;
     }
 
-    /* Optional subtle seconds indicator on bottom-right of Minutes card */
+    /* Optional seconds indicator */
     .seconds-label {
       position: absolute;
       bottom: clamp(10px, 4.5%, 22px);
@@ -102,7 +102,7 @@
       font-weight: 700;
       font-variant-numeric: tabular-nums;
       letter-spacing: 0.05em;
-      color: #666666;
+      color: var(--period-color);
       opacity: 0;
       transition: opacity 0.25s ease;
       pointer-events: none;
@@ -121,11 +121,13 @@
       overflow: hidden;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
-      background-color: var(--card-bg);
+      transform-style: flat;
+      will-change: transform;
     }
 
     .half-top {
       top: 0;
+      background-color: var(--card-bg);
       border-top-left-radius: calc(var(--card-radius) - 1px);
       border-top-right-radius: calc(var(--card-radius) - 1px);
       transform-origin: 50% 100%;
@@ -133,12 +135,13 @@
 
     .half-bottom {
       bottom: 0;
+      background-color: var(--card-bg-bottom);
       border-bottom-left-radius: calc(var(--card-radius) - 1px);
       border-bottom-right-radius: calc(var(--card-radius) - 1px);
       transform-origin: 50% 0%;
     }
 
-    /* Digit typography positioned relative to the full card height */
+    /* Digit typography clipped cleanly to top/bottom halves */
     .digit {
       position: absolute;
       left: 0;
@@ -152,30 +155,30 @@
       line-height: 1;
       letter-spacing: -0.045em;
       font-variant-numeric: tabular-nums;
-      transform: translateY(0.03em); /* Optical vertical centering */
+      pointer-events: none;
     }
 
     .half-top .digit {
       top: 0;
       color: var(--digit-top);
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.05);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.04);
     }
 
     .half-bottom .digit {
-      top: calc(var(--card-size) * -0.5);
+      bottom: 0;
       color: var(--digit-bottom);
       text-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
     }
 
-    /* Subtle lighting & depth overlays on static halves */
+    /* Subtle lighting & depth overlays */
     .half-top::after {
       content: '';
       position: absolute;
       inset: 0;
       background: linear-gradient(
         to bottom,
-        rgba(255, 255, 255, 0.035) 0%,
-        rgba(0, 0, 0, 0.16) 100%
+        rgba(229, 229, 229, 0.05) 0%,
+        rgba(0, 0, 0, 0.22) 100%
       );
       pointer-events: none;
     }
@@ -186,29 +189,41 @@
       inset: 0;
       background: linear-gradient(
         to bottom,
-        rgba(0, 0, 0, 0.24) 0%,
-        rgba(0, 0, 0, 0.0) 35%
+        rgba(0, 0, 0, 0.28) 0%,
+        rgba(229, 229, 229, 0.03) 45%,
+        rgba(0, 0, 0, 0.0) 100%
       );
       pointer-events: none;
     }
 
-    /* Animated flipping flaps */
+    /* Animated flipping flaps — hidden at rest so they never distort static digits */
+    .flap-top,
+    .flap-bottom {
+      visibility: hidden;
+      pointer-events: none;
+    }
+
     .flap-top {
       z-index: 20;
       transform: rotateX(0deg);
     }
 
     .flap-bottom {
-      z-index: 15;
+      z-index: 21;
       transform: rotateX(90deg);
     }
 
+    .flip-card.is-flipping .flap-top,
+    .flip-card.is-flipping .flap-bottom {
+      visibility: visible;
+    }
+
     .flip-card.is-flipping .flap-top {
-      animation: foldTop var(--flip-duration) cubic-bezier(0.37, 0.01, 0.74, 0.35) forwards;
+      animation: foldTop var(--flip-duration) linear forwards;
     }
 
     .flip-card.is-flipping .flap-bottom {
-      animation: unfoldBottom var(--flip-duration) cubic-bezier(0.25, 0.65, 0.35, 1.0) forwards;
+      animation: unfoldBottom var(--flip-duration) linear forwards;
     }
 
     /* Dynamic shadow overlay during flip */
@@ -217,37 +232,52 @@
       inset: 0;
       pointer-events: none;
       opacity: 0;
-      transition: opacity 0.12s ease;
     }
 
     .flap-top .flip-shadow {
-      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0.78));
+      background: linear-gradient(to bottom, rgba(0, 0, 0, 0.08), rgba(0, 0, 0, 0.78));
     }
 
     .flap-bottom .flip-shadow {
-      background: linear-gradient(to top, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.72));
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.04), rgba(0, 0, 0, 0.72));
     }
 
-    .flip-card.is-flipping .flip-shadow {
-      opacity: 1;
+    .flip-card.is-flipping .flap-top .flip-shadow {
+      animation: fadeInShadow var(--flip-duration) linear forwards;
+    }
+
+    .flip-card.is-flipping .flap-bottom .flip-shadow {
+      animation: fadeOutShadow var(--flip-duration) linear forwards;
     }
 
     @keyframes foldTop {
       0% {
         transform: rotateX(0deg);
+        animation-timing-function: ease-in;
       }
-      100% {
+      50%, 100% {
         transform: rotateX(-90deg);
       }
     }
 
     @keyframes unfoldBottom {
-      0%, 48% {
+      0%, 50% {
         transform: rotateX(90deg);
+        animation-timing-function: ease-out;
       }
       100% {
         transform: rotateX(0deg);
       }
+    }
+
+    @keyframes fadeInShadow {
+      0% { opacity: 0; }
+      50%, 100% { opacity: 1; }
+    }
+
+    @keyframes fadeOutShadow {
+      0%, 50% { opacity: 1; }
+      100% { opacity: 0; }
     }
 
     /* Crisp center hinge split line */
@@ -261,12 +291,11 @@
       background-color: var(--split-line);
       z-index: 25;
       box-shadow:
-        0 1px 1px rgba(255, 255, 255, 0.06),
+        0 1px 1px rgba(229, 229, 229, 0.08),
         0 2px 6px rgba(0, 0, 0, 0.85);
       pointer-events: none;
     }
 
-    /* Subtle hinge notches on left/right edges */
     .hinge-line::before,
     .hinge-line::after {
       content: '';
@@ -275,13 +304,13 @@
       width: clamp(4px, 1.2%, 7px);
       height: clamp(8px, 2.5%, 14px);
       transform: translateY(-50%);
-      background: #0a0a0a;
+      background: #141615;
       border-radius: 2px;
     }
     .hinge-line::before { left: 0; }
     .hinge-line::after { right: 0; }
 
-    /* Unobtrusive bottom controls revealed on hover or focus */
+    /* Completely hidden bottom controls revealed only on hover or touch */
     .controls-bar {
       position: fixed;
       bottom: 20px;
@@ -292,18 +321,19 @@
       gap: 8px;
       padding: 6px 10px;
       border-radius: 9999px;
-      background: rgba(20, 20, 20, 0.82);
-      border: 1px solid rgba(255, 255, 255, 0.09);
+      background: rgba(30, 32, 31, 0.9);
+      border: 1px solid rgba(198, 198, 198, 0.16);
       backdrop-filter: blur(10px);
-      opacity: 0.08;
+      opacity: 0;
+      pointer-events: none;
       transition: opacity 0.25s ease, transform 0.25s ease;
       z-index: 50;
     }
 
     body:hover .controls-bar,
-    body:focus-within .controls-bar,
     .controls-bar.is-pinned {
       opacity: 1;
+      pointer-events: auto;
       transform: translateX(-50%) translateY(0);
     }
 
@@ -315,7 +345,7 @@
       border-radius: 9999px;
       font-size: 12px;
       font-weight: 600;
-      color: #a3a3a3;
+      color: #a8a8a8;
       background: transparent;
       border: 1px solid transparent;
       cursor: pointer;
@@ -324,17 +354,17 @@
     }
 
     .control-btn:hover {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.08);
+      color: #e5e5e5;
+      background: rgba(229, 229, 229, 0.08);
     }
 
     .control-btn[aria-pressed="true"] {
-      color: #ffffff;
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.16);
+      color: #e5e5e5;
+      background: rgba(229, 229, 229, 0.14);
+      border-color: rgba(229, 229, 229, 0.2);
     }
 
-    /* Toast feedback for fullscreen / actions */
+    /* Toast feedback */
     .toast {
       position: fixed;
       top: 20px;
@@ -342,8 +372,8 @@
       transform: translateX(-50%) translateY(-10px);
       padding: 6px 14px;
       border-radius: 9999px;
-      background: rgba(28, 28, 28, 0.92);
-      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(30, 32, 31, 0.94);
+      border: 1px solid rgba(198, 198, 198, 0.18);
       color: #e5e5e5;
       font-size: 12px;
       font-weight: 500;
@@ -359,17 +389,15 @@
     }
   </style>
 </head>
-<body class="flex items-center justify-center min-h-screen bg-black">
+<body class="flex items-center justify-center min-h-screen">
   <main class="clock-stage" aria-label="Flip clock">
     <!-- Hours Card -->
     <section class="flip-card" id="hours-card" aria-label="Hours">
       <span class="period-label" id="period-label">PM</span>
 
-      <!-- Static base halves -->
       <div class="half half-top"><span class="digit" data-role="static-top">5</span></div>
       <div class="half half-bottom"><span class="digit" data-role="static-bottom">5</span></div>
 
-      <!-- Animated flip flaps -->
       <div class="half half-top flap-top">
         <span class="digit" data-role="flap-top">5</span>
         <div class="flip-shadow"></div>
@@ -384,11 +412,9 @@
 
     <!-- Minutes Card -->
     <section class="flip-card" id="minutes-card" aria-label="Minutes">
-      <!-- Static base halves -->
       <div class="half half-top"><span class="digit" data-role="static-top">10</span></div>
       <div class="half half-bottom"><span class="digit" data-role="static-bottom">10</span></div>
 
-      <!-- Animated flip flaps -->
       <div class="half half-top flap-top">
         <span class="digit" data-role="flap-top">10</span>
         <div class="flip-shadow"></div>
@@ -403,7 +429,7 @@
     </section>
   </main>
 
-  <!-- Subtle bottom hover controls -->
+  <!-- Hidden hover controls -->
   <nav class="controls-bar" id="controls-bar" aria-label="Clock controls">
     <button type="button" class="control-btn" id="toggle-format" aria-pressed="false" title="Toggle 12-hour / 24-hour format">
       12H
@@ -428,7 +454,6 @@
     (function () {
       'use strict';
 
-      // State
       const state = {
         is24Hour: false,
         showSeconds: false,
@@ -439,7 +464,6 @@
         audioCtx: null
       };
 
-      // DOM References
       const hoursCard = document.getElementById('hours-card');
       const minutesCard = document.getElementById('minutes-card');
       const periodLabel = document.getElementById('period-label');
@@ -463,7 +487,6 @@
         }, 1600);
       }
 
-      // Subtle mechanical flip sound synthesized via Web Audio API
       function playFlipSound() {
         if (!state.soundEnabled) return;
         try {
@@ -502,22 +525,26 @@
           gain.connect(state.audioCtx.destination);
           noise.start(now);
         } catch (err) {
-          // Ignore audio errors on restricted devices
+          // Ignore audio errors
         }
       }
 
-      // Flip controller for each card
+      // Clean flip controller synced to animationend
       function createFlipController(cardEl) {
         const staticTop = cardEl.querySelector('[data-role="static-top"]');
         const staticBottom = cardEl.querySelector('[data-role="static-bottom"]');
+        const flapTopEl = cardEl.querySelector('.flap-top');
+        const flapBottomEl = cardEl.querySelector('.flap-bottom');
         const flapTop = cardEl.querySelector('[data-role="flap-top"]');
         const flapBottom = cardEl.querySelector('[data-role="flap-bottom"]');
 
         let currentValue = staticTop.textContent;
-        let flipTimeout = null;
+        let isFlipping = false;
+        let pendingValue = null;
 
         function setImmediate(value) {
-          clearTimeout(flipTimeout);
+          isFlipping = false;
+          pendingValue = null;
           cardEl.classList.remove('is-flipping');
           currentValue = value;
           staticTop.textContent = value;
@@ -526,29 +553,51 @@
           flapBottom.textContent = value;
         }
 
-        function flipTo(nextValue) {
-          if (nextValue === currentValue) return;
-
-          const prevValue = currentValue;
-          clearTimeout(flipTimeout);
+        function finishFlip(targetValue) {
+          staticTop.textContent = targetValue;
+          staticBottom.textContent = targetValue;
+          flapTop.textContent = targetValue;
+          flapBottom.textContent = targetValue;
           cardEl.classList.remove('is-flipping');
+          currentValue = targetValue;
+          isFlipping = false;
 
-          // Set up base & animated flaps
+          if (pendingValue !== null && pendingValue !== currentValue) {
+            const next = pendingValue;
+            pendingValue = null;
+            flipTo(next);
+          } else {
+            pendingValue = null;
+          }
+        }
+
+        flapBottomEl.addEventListener('animationend', (e) => {
+          if (e.animationName === 'unfoldBottom' && isFlipping) {
+            finishFlip(flapBottom.textContent);
+          }
+        });
+
+        function flipTo(nextValue) {
+          if (nextValue === currentValue && !isFlipping) return;
+          if (isFlipping) {
+            pendingValue = nextValue;
+            return;
+          }
+
+          isFlipping = true;
+          const prevValue = currentValue;
+
+          // Prepare halves
           staticTop.textContent = nextValue;
           staticBottom.textContent = prevValue;
           flapTop.textContent = prevValue;
           flapBottom.textContent = nextValue;
 
-          // Force reflow to restart CSS keyframe animation reliably
-          void cardEl.offsetWidth;
+          // Reset & trigger animation cleanly
+          cardEl.classList.remove('is-flipping');
+          void flapTopEl.offsetWidth;
           cardEl.classList.add('is-flipping');
           playFlipSound();
-
-          flipTimeout = setTimeout(() => {
-            staticBottom.textContent = nextValue;
-            cardEl.classList.remove('is-flipping');
-            currentValue = nextValue;
-          }, 630);
         }
 
         return { setImmediate, flipTo };
@@ -570,7 +619,7 @@
         } else {
           period = rawHours >= 12 ? 'PM' : 'AM';
           const h12 = rawHours % 12 || 12;
-          hoursStr = String(h12); // Matches reference image ("5" rather than "05")
+          hoursStr = String(h12);
         }
 
         return { hoursStr, minutes, seconds, period };
@@ -606,39 +655,43 @@
         state.currentPeriod = period;
       }
 
-      // Controls wiring
-      toggleFormatBtn.addEventListener('click', () => {
+      toggleFormatBtn.addEventListener('click', (e) => {
         state.is24Hour = !state.is24Hour;
         toggleFormatBtn.setAttribute('aria-pressed', String(state.is24Hour));
         toggleFormatBtn.textContent = state.is24Hour ? '24H' : '12H';
         syncClock(true);
         showToast(state.is24Hour ? '24-hour format' : '12-hour format');
+        e.currentTarget.blur();
       });
 
-      toggleSecondsBtn.addEventListener('click', () => {
+      toggleSecondsBtn.addEventListener('click', (e) => {
         state.showSeconds = !state.showSeconds;
         toggleSecondsBtn.setAttribute('aria-pressed', String(state.showSeconds));
         minutesCard.classList.toggle('show-seconds', state.showSeconds);
         showToast(state.showSeconds ? 'Seconds shown' : 'Seconds hidden');
+        e.currentTarget.blur();
       });
 
-      toggleSoundBtn.addEventListener('click', () => {
+      toggleSoundBtn.addEventListener('click', (e) => {
         state.soundEnabled = !state.soundEnabled;
         toggleSoundBtn.setAttribute('aria-pressed', String(state.soundEnabled));
         if (state.soundEnabled) playFlipSound();
         showToast(state.soundEnabled ? 'Flip sound on' : 'Flip sound off');
+        e.currentTarget.blur();
       });
 
-      testFlipBtn.addEventListener('click', () => {
+      testFlipBtn.addEventListener('click', (e) => {
         const currentMinNum = parseInt(state.currentMinutes || '0', 10);
         const nextMin = String((currentMinNum + 1) % 60).padStart(2, '0');
         minutesController.flipTo(nextMin);
         setTimeout(() => {
           minutesController.flipTo(state.currentMinutes);
-        }, 1200);
+        }, 900);
+        e.currentTarget.blur();
       });
 
-      toggleFullscreenBtn.addEventListener('click', async () => {
+      toggleFullscreenBtn.addEventListener('click', async (e) => {
+        const btn = e.currentTarget;
         try {
           if (!document.fullscreenElement) {
             await document.documentElement.requestFullscreen();
@@ -648,6 +701,7 @@
         } catch (err) {
           showToast('Fullscreen unavailable');
         }
+        btn.blur();
       });
 
       document.addEventListener('fullscreenchange', () => {
@@ -655,7 +709,7 @@
         toggleFullscreenBtn.setAttribute('aria-pressed', String(isFs));
       });
 
-      // Keep controls briefly visible on touch interaction
+      // Keep controls briefly visible on touch interaction; hide on mouse leave
       let touchPinTimer = null;
       document.addEventListener('touchstart', () => {
         controlsBar.classList.add('is-pinned');
@@ -665,7 +719,10 @@
         }, 3000);
       }, { passive: true });
 
-      // Initialize and keep aligned to system clock
+      document.addEventListener('mouseleave', () => {
+        controlsBar.classList.remove('is-pinned');
+      });
+
       syncClock(true);
       setInterval(() => syncClock(false), 250);
     })();
